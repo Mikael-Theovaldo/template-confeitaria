@@ -83,7 +83,7 @@ em { color: var(--rose); font-weight: inherit; }
 .service-band li { display: flex; align-items: center; gap: .4rem; color: var(--rose-dark); font-size: .75rem; font-weight: 700; }
 .service-band .icon { width: 1rem; height: 1rem; }
 
-/* A grade começa com uma coluna e cresce de acordo com o espaço disponível. */
+/* No celular, a foto fica ao lado da ficha para reduzir a altura de cada card. */
 .section-intro { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .9rem 2rem; }
 .section-intro > p { max-width: 30ch; color: var(--muted); }
 .catalog-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-block: 1.45rem 1rem; }
@@ -91,16 +91,17 @@ em { color: var(--rose); font-weight: inherit; }
 .filters { display: flex; flex-wrap: wrap; gap: .4rem; }
 .filters button { min-height: 2.75rem; padding: .35rem .72rem; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--muted); font-size: .81rem; font-weight: 700; }
 .filters button[aria-pressed="true"] { border-color: var(--rose-dark); background: var(--rose-dark); color: white; }
-.product-grid { display: grid; gap: 1rem; }
-.product-card { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
-.product-photo { position: relative; display: block; width: 100%; padding: 0; border: 0; background: var(--blush); }
+.product-grid { display: grid; gap: .75rem; }
+.product-card { display: flex; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+.product-photo { position: relative; display: block; flex: none; align-self: center; width: 31%; margin-inline-start: .65rem; padding: 0; overflow: hidden; border: 0; border-radius: .65rem; background: var(--blush); }
 .product-photo:focus-visible { z-index: 1; outline-offset: -5px; }
-.product-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.product-photo .icon-button { position: absolute; right: .65rem; bottom: .65rem; }
-.product-copy { display: flex; flex: 1; flex-direction: column; padding: 1rem; }
+.product-photo img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.product-photo .icon-button { position: absolute; right: .3rem; bottom: .3rem; width: 1.75rem; height: 1.75rem; }
+.product-photo .icon { width: 1rem; height: 1rem; }
+.product-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; padding: .7rem .75rem; overflow-wrap: anywhere; }
 .product-category { color: var(--rose-dark); font-size: .66rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
-.product-copy h3 { margin-block: .25rem .5rem; font-size: clamp(1.35rem, 4vw, 1.85rem); }
-.product-copy p { margin-bottom: .9rem; color: var(--muted); font-size: .88rem; }
+.product-copy h3 { margin-block: .2rem .35rem; font-size: clamp(1.15rem, 3.6vw, 1.55rem); }
+.product-copy p { margin-bottom: .55rem; color: var(--muted); font-size: .88rem; line-height: 1.45; }
 .product-end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .5rem; margin-top: auto; }
 .price { display: grid; }
 .price small { color: var(--muted); font-size: .7rem; }
@@ -178,7 +179,13 @@ textarea { resize: vertical; }
   .cart-line .quantity { grid-column: auto; }
 }
 @media (min-width: 560px) {
-  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Em telas mais largas, a grade usa fotos horizontais acima das fichas. */
+  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+  .product-card { flex-direction: column; }
+  .product-photo { width: 100%; margin-inline-start: 0; border-radius: 0; }
+  .product-photo img { aspect-ratio: 16 / 10; object-position: center 15%; }
+  .product-photo .icon-button { right: .5rem; bottom: .5rem; width: 2rem; height: 2rem; }
+  .product-copy { padding: .8rem .9rem; }
 }
 @media (min-width: 700px) {
   .hero { grid-template-columns: .91fr 1.09fr; gap: clamp(1.1rem, 4vw, 4.5rem); padding-block: clamp(2.8rem, 5.5vw, 5.1rem); }
@@ -203,8 +210,7 @@ textarea { resize: vertical; }
   .header-order-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .wordmark { gap: .55rem; }
   .wordmark .logo-icon { width: 2.35rem; height: 2.35rem; }
-  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; }
-  .product-copy { padding: 1.2rem; }
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
   .hero-visual img { aspect-ratio: 1.43; }
   .toast { right: var(--gutter); bottom: 1.4rem; left: auto; }
 }
