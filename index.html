@@ -7,9 +7,9 @@
   <meta name="description" content="Bolos artesanais, doces e kits festa por encomenda. Escolha suas delícias e consulte a disponibilidade pelo WhatsApp.">
   <title>Flor de Açúcar · Confeitaria artesanal</title>
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/styles.css?v=cards-compactos">
   <script src="assets/js/config.js" defer></script>
-  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/app.js?v=cards-compactos" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -155,10 +155,11 @@
     </div>
   </dialog>
 
-  <!-- Ampliação das fotos sem navegar para fora do cardápio. -->
-  <dialog class="photo-dialog" id="photo-dialog" aria-labelledby="photo-title">
-    <div class="dialog-header"><h2 id="photo-title"></h2><button class="icon-button" type="button" data-close aria-label="Fechar foto" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+  <!-- A foto abre os detalhes completos do produto sem sair do cardápio. -->
+  <dialog class="photo-dialog" id="photo-dialog" aria-labelledby="photo-title" aria-describedby="photo-description">
+    <div class="dialog-header"><h2 id="photo-title"></h2><button class="icon-button" type="button" data-close aria-label="Fechar detalhes" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
     <img id="full-photo" alt="">
+    <p id="photo-description" class="photo-description"></p>
   </dialog>
   <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-title">
     <div class="dialog-inner">

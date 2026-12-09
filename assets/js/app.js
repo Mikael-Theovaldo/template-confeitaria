@@ -80,7 +80,7 @@ function renderProducts() {
     const id = escapeHtml(product.id);
     const title = escapeHtml(product.name);
     return `<article class="product-card" data-card="${id}">
-      <button class="product-photo" type="button" data-photo="${id}" aria-label="Ampliar foto de ${title}">
+      <button class="product-photo" type="button" data-photo="${id}" aria-label="Ver foto e detalhes de ${title}">
         <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.alt)}" width="512" height="512" loading="lazy" decoding="async">
         <span class="icon-button" aria-hidden="true">${icon("expand")}</span>
       </button>
@@ -193,12 +193,14 @@ function openOrder() {
   orderDialog.showModal();
 }
 
+// Exibe a descrição completa, também acessível pelos cards compactos do celular.
 function showPhoto(id) {
   const product = catalog.get(id);
   const image = find("#full-photo");
   image.src = product.image;
   image.alt = product.alt;
   find("#photo-title").textContent = product.name;
+  find("#photo-description").textContent = product.description;
   photoDialog.showModal();
 }
 
