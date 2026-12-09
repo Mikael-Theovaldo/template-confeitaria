@@ -93,7 +93,7 @@ em { color: var(--rose); font-weight: inherit; }
 .filters button[aria-pressed="true"] { border-color: var(--rose-dark); background: var(--rose-dark); color: white; }
 .product-grid { display: grid; gap: .55rem; }
 .product-card { display: flex; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
-.product-photo { position: relative; display: block; flex: none; align-self: center; width: clamp(4rem, 20vw, 5.5rem); margin-inline-start: .5rem; padding: 0; overflow: hidden; border: 0; border-radius: .65rem; background: var(--blush); }
+.product-photo { position: relative; display: block; flex: none; align-self: center; width: clamp(4rem, 26vw, 7.5rem); margin-inline-start: .5rem; padding: 0; overflow: hidden; border: 0; border-radius: .65rem; background: var(--blush); }
 .product-photo:focus-visible { z-index: 1; outline-offset: -5px; }
 .product-photo img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
 .product-photo .icon-button { position: absolute; right: .3rem; bottom: .3rem; width: 1.75rem; height: 1.75rem; }
@@ -170,8 +170,13 @@ textarea { resize: vertical; }
 .toast { position: fixed; z-index: 7; right: var(--gutter); bottom: calc(5.25rem + env(safe-area-inset-bottom)); left: var(--gutter); width: fit-content; max-width: calc(100% - var(--gutter) * 2); margin-inline: auto; padding: .55rem .8rem; border-radius: .65rem; background: var(--ink); color: white; font-size: .84rem; pointer-events: none; }
 .toast:empty { padding: 0; }
 
+/* Os cards mobile têm cerca do dobro da altura e mantêm a foto ao lado dos dados. */
+@media (width < 700px) {
+  .product-card { min-height: clamp(10.625rem, 40vw, 11.25rem); }
+}
 /* Nos menores celulares, preço e ação dividem a linha com menos espaçamento. */
 @media (max-width: 359px) {
+  .product-photo { width: 4rem; }
   .product-end { gap: .2rem; }
   .product-card .price strong { font-size: 1.05rem; }
   .product-add { gap: .35rem; padding-inline: .55rem; }
