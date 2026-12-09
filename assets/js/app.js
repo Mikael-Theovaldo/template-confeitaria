@@ -367,7 +367,9 @@ openOrderSheetButton.addEventListener("click", openOrderSheet);
 sheetCloseButton.addEventListener("click", closeOrderSheet);
 sheetOverlay.addEventListener("click", closeOrderSheet);
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && orderSheet.classList.contains("open")) closeOrderSheet();
+  if (event.key !== "Escape") return;
+  if (productImageDialog.open) productImageDialog.close();
+  if (orderSheet.classList.contains("open")) closeOrderSheet();
 });
 
 sheetItemsElement.addEventListener("click", event => {
