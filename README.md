@@ -1,40 +1,35 @@
-# Ateliê Açúcar & Afeto — Landing page de encomendas
+# Flor de Açúcar
 
-Projeto estático feito com HTML, CSS e JavaScript puro. Não precisa instalar dependências nem usar um servidor backend.
+Template de confeitaria artesanal com cardápio filtrável, sacola e encaminhamento de pedidos por WhatsApp. O projeto usa HTML, CSS e JavaScript e pode ser aberto diretamente no navegador.
 
-## Como visualizar
+## Visualizar
 
-1. Extraia a pasta do projeto.
-2. Abra o arquivo `index.html` no navegador ou use a extensão Live Server da sua IDE.
+Extraia o ZIP e abra `index.html`. Para editar com recarregamento automático, você pode usar um servidor estático da sua IDE. Com Python disponível, execute `python3 -m http.server 3000` dentro da pasta do projeto e acesse `http://localhost:3000`.
 
-## Configurar o WhatsApp da confeiteira
+## Configurar uma loja
 
-Abra `assets/js/config.js` e altere:
+1. Abra `assets/js/config.js`. Edite `bakeryName`, `whatsappNumber` e `minimumLeadDays`. Use código do país, DDD e telefone, somente dígitos. Para o Brasil, use o formato `55` + DDD + telefone.
+2. Atualize as categorias, os produtos, os preços em reais e as perguntas frequentes no mesmo arquivo. Mantenha cada `id` único e estável. Configure uma `cartKey` por loja quando várias páginas estiverem no mesmo domínio.
+3. Substitua as imagens em `assets/images/`. Atualize os caminhos e textos alternativos no catálogo e no HTML. A abertura usa `bolo-hero-vertical.webp` em 9:16 no celular e `bolo-home.webp` no desktop.
+4. Edite o texto institucional, o nome de fallback, a descrição da página e a legenda da foto de abertura em `index.html`. A paleta e as fontes estão no início de `assets/css/styles.css`.
+5. Teste um pedido no celular com o número real. Se o telefone estiver vazio, o botão abre uma prévia copiável da mensagem. A página encaminha a consulta e a confeiteira confirma a encomenda em conversa.
+6. Publique a pasta inteira em uma hospedagem estática, como GitHub Pages. O arquivo `index.html` e a pasta `assets` devem ficar juntos na raiz publicada. Os caminhos relativos também funcionam quando o site é servido em uma subpasta.
 
-```js
-whatsappNumber: "5511999999999"
+Os preços, a marca e as fotos geradas são demonstrativos. Para cada loja, use as fotos, descrições e condições correspondentes aos produtos reais. As licenças da tipografia acompanham os arquivos das fontes.
+
+## Organização
+
+```text
+flor-de-acucar/
+├── index.html           # Estrutura da página e diálogos
+├── README.md            # Configuração e publicação
+└── assets/
+    ├── css/             # Estilos, fontes locais e licenças
+    │   └── styles.css
+    ├── images/          # Imagens em WebP e favicon
+    └── js/
+        ├── config.js    # Marca, catálogo, regras de data e contato
+        └── app.js       # Filtros, sacola, diálogos e mensagem
 ```
 
-Use o número no formato internacional, com código do país + DDD + número, somente dígitos. Exemplo de formato brasileiro: `55` + DDD + telefone.
-
-O botão de envio abre uma conversa no WhatsApp com mensagem preenchida contendo nome (quando informado), produtos, quantidades, valores, total estimado, data escolhida e horário pretendido para retirada (quando informado). A mensagem solicita que a confeiteira confirme a disponibilidade e o horário. O pedido não é confirmado automaticamente.
-
-## Personalizar catálogo
-
-Os produtos, descrições, categorias e preços estão no início de `assets/js/app.js`, no array `products`. As imagens correspondentes ficam em `assets/images/`.
-
-## Estrutura
-
-- `index.html` — estrutura da página
-- `assets/css/styles.css` — estilos e responsividade
-- `assets/js/config.js` — configurações da confeitaria e WhatsApp
-- `assets/js/app.js` — catálogo, filtros, carrinho, data e mensagem do WhatsApp
-- `assets/images/` — ilustrações SVG locais
-
-## Observações
-
-- O carrinho é salvo no navegador usando `localStorage`.
-- O campo de data bloqueia datas anteriores ao dia atual.
-- Os preços e itens são demonstrativos e devem ser adaptados ao cardápio real.
-- A página não cobra pagamentos nem confirma disponibilidade; a confirmação é feita diretamente pela confeiteira no WhatsApp.
-- `?preview=1` adiciona itens demonstrativos ao carrinho apenas para facilitar a visualização da captura de tela.
+O navegador salva somente identificadores dos produtos e quantidades na sacola. Os dados do formulário integram a mensagem pré-preenchida para o WhatsApp. O template funciona sem servidor de aplicação ou serviço de pagamento.

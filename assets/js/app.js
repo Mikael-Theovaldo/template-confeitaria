@@ -1,497 +1,325 @@
-const products = [
-  {
-    id: "floral", name: "Bolo Jardim de Afeto", category: "bolos", label: "O queridinho",
-    description: "Cobertura rosa-avermelhada, rosas no topo e confeitos dourados para uma celebração marcante.", price: 185,
-    image: "assets/images/bolo1.jpg", imageAlt: "Bolo rosa-avermelhado decorado com rosas e confeitos dourados"
-  },
-  {
-    id: "chocolate", name: "Bolo Choco Intenso", category: "bolos", label: "Para chocólatras",
-    description: "Cobertura de chocolate em efeito drip, rosetas e raspas para um visual intenso.", price: 165,
-    image: "assets/images/bolo2.jpg", imageAlt: "Bolo Choco Intenso com cobertura de chocolate e raspas"
-  },
-  {
-    id: "morango", name: "Bolo Morango & Nuvem", category: "bolos", label: "Leve e delicado",
-    description: "Cobertura rosa em drip, rosetas delicadas e pequenas velas sobre base branca.", price: 175,
-    image: "assets/images/bolo3.png", imageAlt: "Bolo branco com cobertura rosa em drip, rosetas e velas"
-  },
-  {
-    id: "mini", name: "Kit Festa Mini", category: "kits", label: "Para comemorar",
-    description: "Bolo decorado acompanhado de brigadeiros e cupcakes, em uma composição compacta para comemorar.", price: 249,
-    image: "assets/images/kitfesta1.jpg", imageAlt: "Kit festa com bolo decorado, brigadeiros e cupcakes"
-  },
-  {
-    id: "classico", name: "Kit Festa Clássico", category: "kits", label: "Mais escolhido",
-    description: "Bolo confeitado com salgados, brigadeiros e cupcakes para uma mesa farta e colorida.", price: 389,
-    image: "assets/images/kitfesta2.jpg", imageAlt: "Kit festa com bolo confeitado, salgados, brigadeiros e cupcakes"
-  },
-  {
-    id: "completo", name: "Kit Festa Completo", category: "kits", label: "Festa completa",
-    description: "Bolo rosa decorado, docinhos e mini salgados compõem uma seleção pronta para a festa.", price: 549,
-    image: "assets/images/kitfesta3.jpg", imageAlt: "Kit festa com bolo rosa, docinhos e mini salgados"
-  }
-];
+"use strict";
 
-const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-const productGrid = document.getElementById("productGrid");
-const productImageDialog = document.getElementById("productImageDialog");
-const productImageDialogImage = document.getElementById("productImageDialogImage");
-const productImageDialogClose = document.getElementById("productImageDialogClose");
-const cartItems = document.getElementById("cartItems");
-const cartCount = document.getElementById("cartCount");
-const cartTotal = document.getElementById("cartTotal");
-const whatsappButton = document.getElementById("whatsappButton");
-const whatsappContactButton = document.getElementById("whatsappContactButton");
-const orderForm = document.getElementById("orderForm");
-const eventDate = document.getElementById("eventDate");
-const formHint = document.getElementById("formHint");
-const toast = document.getElementById("toast");
-
+// Localiza os elementos da página e indexa o catálogo para consultar produtos pelo ID.
+const find = (selector, container = document) => container.querySelector(selector);
+const findAll = (selector, container = document) => [...container.querySelectorAll(selector)];
+const catalog = new Map(SITE_CONFIG.products.map(product => [product.id, product]));
+const priceFormat = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const money = amount => priceFormat.format(amount / 100);
+const priceInCents = product => Math.round(product.price * 100);
+const productsGrid = find("#products");
+const filters = find("#filters");
+const cartLines = find("#cart-lines");
+const orderDialog = find("#order-dialog");
+const orderForm = find("#order-form");
+const orderDate = find("#order-date");
+const photoDialog = find("#photo-dialog");
+const contactDialog = find("#contact-dialog");
+const mobileCart = find("#mobile-cart");
+const menuButton = find("#menu-button");
+const mobileNav = find("#mobile-nav");
+const toast = find("#toast");
+const quantityLimit = 99;
+let activeCategory = "todos";
+let toastTimer;
 let cart = loadCart();
-let activeFilter = "todos";
-let toastTimeout;
 
-function formatPrice(value) {
-  return currency.format(value);
-}
-
+// Recupera carrinhos anteriores e ignora produtos excluídos ou dados inválidos.
 function loadCart() {
+  const savedCart = new Map();
   try {
-    const saved = JSON.parse(localStorage.getItem("acucar-afeto-cart") || "[]");
-    return Array.isArray(saved) ? saved.filter(item => products.some(product => product.id === item.id) && Number(item.quantity) > 0) : [];
+    const saved = JSON.parse(localStorage.getItem(SITE_CONFIG.cartKey) || "[]");
+    if (Array.isArray(saved)) {
+      saved.forEach(item => {
+        if (!item || !catalog.has(item.id)) return;
+        const quantity = Number(item.quantity);
+        if (!Number.isSafeInteger(quantity) || quantity < 1) return;
+        savedCart.set(item.id, Math.min(quantityLimit, (savedCart.get(item.id) || 0) + quantity));
+      });
+    }
   } catch {
-    return [];
+    // Quando o armazenamento estiver indisponível, o carrinho funciona em memória.
   }
+  return savedCart;
 }
 
 function saveCart() {
   try {
-    localStorage.setItem("acucar-afeto-cart", JSON.stringify(cart));
+    const entries = [...cart].map(([id, quantity]) => ({ id, quantity }));
+    localStorage.setItem(SITE_CONFIG.cartKey, JSON.stringify(entries));
   } catch {
-    // O catálogo e o carrinho continuam funcionando mesmo quando o navegador bloqueia armazenamento local.
+    // Preserva a sessão de compra mesmo em navegadores que bloqueiam localStorage.
   }
 }
 
+// Escapa campos do catálogo que serão inseridos em textos e atributos HTML.
+function escapeHtml(value) {
+  const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return String(value).replace(/[&<>"']/g, character => entities[character]);
+}
+
+function categoryLabel(category) {
+  return SITE_CONFIG.categories[category] || "";
+}
+
+function icon(name) {
+  return `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
+}
+
+function renderFilters() {
+  const entries = [["todos", "Todos"], ...Object.entries(SITE_CONFIG.categories)];
+  filters.innerHTML = entries.map(([id, label]) =>
+    `<button type="button" data-filter="${escapeHtml(id)}" aria-pressed="${activeCategory === id}">${escapeHtml(label)}</button>`
+  ).join("");
+}
+
+// Recria os cartões quando o filtro muda. Ao ajustar quantidade, só muda a ação daquele cartão.
 function renderProducts() {
-  const visibleProducts = products.filter(product => activeFilter === "todos" || product.category === activeFilter);
-  productGrid.innerHTML = visibleProducts.map((product, index) => {
-    const quantity = cart.find(item => item.id === product.id)?.quantity || 0;
-    const productAction = quantity
-      ? `<div class="quantity-control product-quantity-control" role="group" aria-label="Quantidade de ${product.name}"><button type="button" data-quantity="${product.id}" data-change="-1" aria-label="Diminuir quantidade de ${product.name}">−</button><span>${quantity}</span><button type="button" data-quantity="${product.id}" data-change="1" aria-label="Aumentar quantidade de ${product.name}">+</button></div>`
-      : `<button type="button" class="add-product" data-add="${product.id}">Adicionar <span>+</span></button>`;
-    return `
-    <article class="product-card${quantity ? " is-selected" : ""}" style="--card-index:${index}">
-      <div class="product-image-wrap">
-        <button class="product-image-view" type="button" data-view-product="${product.id}" aria-label="Ampliar imagem de ${product.name}">
-          <img src="${product.image}" alt="${product.imageAlt}" loading="lazy" />
-        </button>
-        ${quantity ? `<span class="product-in-cart">${quantity} ${quantity === 1 ? "unidade" : "unidades"} no pedido</span>` : ""}
-        ${quantity ? "" : `<button class="quick-add" type="button" data-add="${product.id}" aria-label="Adicionar ${product.name} ao pedido">+</button>`}
+  const visible = [...catalog.values()].filter(product => activeCategory === "todos" || product.category === activeCategory);
+  productsGrid.innerHTML = visible.map(product => {
+    const id = escapeHtml(product.id);
+    const title = escapeHtml(product.name);
+    return `<article class="product-card" data-card="${id}">
+      <button class="product-photo" type="button" data-photo="${id}" aria-label="Ampliar foto de ${title}">
+        <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.alt)}" width="512" height="512" loading="lazy" decoding="async">
+        <span class="icon-button" aria-hidden="true">${icon("expand")}</span>
+      </button>
+      <div class="product-copy">
+        <span class="product-category">${escapeHtml(categoryLabel(product.category))}</span>
+        <h3>${title}</h3><p>${escapeHtml(product.description)}</p>
+        <div class="product-end">
+          <div class="price"><small>A partir de</small><strong>${money(priceInCents(product))}</strong></div>
+          <div data-action>${productAction(product)}</div>
+        </div>
       </div>
-      <div class="product-info">
-        <span class="product-label">${product.label}</span>
-        <span class="product-category">${product.category === "bolos" ? "BOLOS ARTESANAIS" : "KITS FESTEIROS"}</span>
-        <h3>${product.name}</h3>
-        <p>${product.description}</p>
-        <div class="product-bottom"><div><small>A partir de</small><strong>${formatPrice(product.price)}</strong></div>${productAction}</div>
-      </div>
-    </article>
-  `;
+    </article>`;
   }).join("");
+  find("#catalog-count").textContent = visible.length === 1 ? "1 opção" : `${visible.length} opções`;
 }
 
-function showProductImage(imageButton) {
-  const image = imageButton.querySelector("img");
-  if (!image) return;
-  productImageDialogImage.src = image.currentSrc || image.src;
-  productImageDialogImage.alt = image.alt;
-  productImageDialog.showModal();
+function productAction(product) {
+  if (cart.has(product.id)) return quantityControl(product, cart.get(product.id));
+  return `<button type="button" class="button button-outline product-add" data-change="1" aria-label="Adicionar ${escapeHtml(product.name)}">Adicionar <span aria-hidden="true">+</span></button>`;
 }
 
-function addToCart(id) {
-  const existing = cart.find(item => item.id === id);
-  if (existing) existing.quantity += 1;
-  else cart.push({ id, quantity: 1 });
-  saveCart();
-  renderCart();
-  const product = products.find(item => item.id === id);
-  showToast(`${product.name} adicionado ao pedido`);
+function quantityControl(product, quantity) {
+  const title = escapeHtml(product.name);
+  return `<div class="quantity" role="group" aria-label="Quantidade de ${title}">
+    <button type="button" data-change="-1" aria-label="Diminuir quantidade de ${title}">−</button>
+    <span>${quantity}</span>
+    <button type="button" data-change="1" aria-label="Aumentar quantidade de ${title}" ${quantity >= quantityLimit ? "disabled" : ""}>+</button>
+  </div>`;
 }
 
-function updateQuantity(id, change) {
-  const item = cart.find(entry => entry.id === id);
-  if (!item) return;
-  item.quantity += change;
-  if (item.quantity <= 0) cart = cart.filter(entry => entry.id !== id);
-  saveCart();
-  renderCart();
-}
-
-function removeFromCart(id) {
-  cart = cart.filter(item => item.id !== id);
-  saveCart();
-  renderCart();
-}
-
+// Calcula em centavos para evitar arredondamento acumulado nos totais.
 function cartSummary() {
-  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const total = cart.reduce((sum, item) => {
-    const product = products.find(product => product.id === item.id);
-    return sum + (product ? product.price * item.quantity : 0);
-  }, 0);
-  return { totalItems, total };
+  let count = 0;
+  let total = 0;
+  for (const [id, quantity] of cart) {
+    count += quantity;
+    total += priceInCents(catalog.get(id)) * quantity;
+  }
+  return { count, total };
 }
 
 function renderCart() {
-  const { totalItems, total } = cartSummary();
+  const { count, total } = cartSummary();
+  findAll("[data-count]").forEach(label => { label.textContent = count; });
+  findAll("[data-total]").forEach(label => { label.textContent = money(total); });
+  find("#mobile-items").textContent = count === 1 ? "1 item" : `${count} itens`;
+  mobileCart.hidden = count === 0;
+  orderForm.hidden = count === 0;
+  find("#empty-state").hidden = count !== 0;
 
-  renderProducts();
-  cartCount.textContent = totalItems;
-  cartTotal.textContent = formatPrice(total);
+  cartLines.innerHTML = [...cart].map(([id, quantity]) => {
+    const product = catalog.get(id);
+    return `<div class="cart-line" data-cart-line="${escapeHtml(id)}">
+      <img src="${escapeHtml(product.image)}" alt="">
+      <div><strong>${escapeHtml(product.name)}</strong><span class="unit-price">${money(priceInCents(product))} / un.</span></div>
+      ${quantityControl(product, quantity)}
+    </div>`;
+  }).join("");
+}
 
-  if (!cart.length) {
-    cartItems.innerHTML = `
-      <div class="empty-cart">
-        <span class="empty-cart-icon" aria-hidden="true">♡</span>
-        <strong>Seu carrinho está esperando por você</strong>
-        <p>Adicione seus favoritos para montar sua encomenda.</p>
-      </div>`;
-  } else {
-    cartItems.innerHTML = cart.map(item => {
-      const product = products.find(entry => entry.id === item.id);
-      if (!product) return "";
-      return `
-        <div class="cart-line">
-          <img src="${product.image}" alt="" />
-          <div class="cart-line-info"><strong>${product.name}</strong><span>${formatPrice(product.price)} cada</span><div class="quantity-control"><button type="button" data-quantity="${product.id}" data-change="-1" aria-label="Diminuir quantidade de ${product.name}">−</button><span>${item.quantity}</span><button type="button" data-quantity="${product.id}" data-change="1" aria-label="Aumentar quantidade de ${product.name}">+</button></div></div>
-          <div class="cart-line-end"><strong>${formatPrice(product.price * item.quantity)}</strong><button type="button" class="remove-item" data-remove="${product.id}" aria-label="Remover ${product.name}">×</button></div>
-        </div>`;
-    }).join("");
+// Ao trocar os botões após um clique, devolve o foco para o controle equivalente.
+function changeQuantity(button) {
+  const card = button.closest("[data-card]");
+  const id = card?.dataset.card || button.closest("[data-cart-line]").dataset.cartLine;
+  const product = catalog.get(id);
+  const previous = cart.get(id) || 0;
+  const change = Number(button.dataset.change);
+  const next = Math.min(quantityLimit, previous + change);
+  const restoreFocus = document.activeElement === button;
+  const productSlot = find(`[data-card="${CSS.escape(id)}"] [data-action]`);
+
+  if (next > 0) cart.set(id, next);
+  else cart.delete(id);
+  saveCart();
+  renderCart();
+  if (productSlot) productSlot.innerHTML = productAction(product);
+
+  if (restoreFocus) {
+    const line = find(`[data-cart-line="${CSS.escape(id)}"]`, cartLines);
+    const scope = card ? productSlot : line || cartLines;
+    const equivalent = find(`button[data-change="${change}"]:enabled`, scope);
+    const nextFocus = equivalent || find("button:enabled", scope) || find("#order-title");
+    nextFocus.focus({ preventScroll: true });
   }
 
-  const canFinalizeOrder = updateOrderActions();
-  if (cart.length === 0) formHint.textContent = "Adicione ao menos um produto e escolha a data para continuar.";
-  else if (!canFinalizeOrder) formHint.textContent = "Preencha os campos obrigatórios para enviar sua consulta.";
-  else formHint.textContent = "Tudo pronto! Seu pedido será enviado para confirmação.";
-
-  updateOrderFloat();
-  renderOrderSheet();
+  // Anuncia o ajuste no catálogo sem reabrir a sacola a cada adição.
+  if (card) {
+    showToast(next > 0 ? `${product.name} · ${next} no pedido` : `${product.name} removido do pedido`);
+  }
 }
 
 function showToast(message) {
+  clearTimeout(toastTimer);
   toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => toast.classList.remove("show"), 2600);
+  toastTimer = setTimeout(() => { toast.textContent = ""; }, 2100);
 }
 
-function formatDate(dateString) {
-  const [year, month, day] = dateString.split("-").map(Number);
-  return new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(year, month - 1, day, 12));
+// Usa a data local e o calendário para respeitar fuso e viradas de mês.
+function updateMinimumDate() {
+  const now = new Date();
+  const lead = Math.max(0, SITE_CONFIG.minimumLeadDays || 0);
+  now.setDate(now.getDate() + lead);
+  const pad = value => String(value).padStart(2, "0");
+  orderDate.min = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-function buildWhatsAppMessage() {
-  const name = document.getElementById("customerName").value.trim();
-  const date = eventDate.value;
-  const time = document.getElementById("eventTime").value.trim();
-  const dateLabel = date ? formatDate(date) : "A combinar";
-  const lines = cart.map(item => {
-    const product = products.find(entry => entry.id === item.id);
-    return `• ${product.name} — ${item.quantity}x ${formatPrice(product.price)} = ${formatPrice(product.price * item.quantity)}`;
+function openOrder() {
+  setMenu(false);
+  updateMinimumDate();
+  orderDialog.showModal();
+}
+
+function showPhoto(id) {
+  const product = catalog.get(id);
+  const image = find("#full-photo");
+  image.src = product.image;
+  image.alt = product.alt;
+  find("#photo-title").textContent = product.name;
+  photoDialog.showModal();
+}
+
+function setMenu(open) {
+  mobileNav.hidden = !open;
+  menuButton.setAttribute("aria-expanded", String(open));
+  menuButton.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+  find("use", menuButton).setAttribute("href", open ? "#icon-close" : "#icon-menu");
+}
+
+// Monta uma mensagem legível para a confeiteira responder com orçamento e disponibilidade.
+function orderMessage() {
+  const fields = new FormData(orderForm);
+  const date = fields.get("date").split("-").reverse().join("/");
+  const name = fields.get("name").trim();
+  const time = fields.get("time");
+  const notes = fields.get("notes").trim();
+  const lines = [...cart].map(([id, quantity]) => {
+    const product = catalog.get(id);
+    return `• ${quantity} × ${product.name} — ${money(priceInCents(product) * quantity)}`;
   });
-  const total = cart.reduce((sum, item) => sum + products.find(product => product.id === item.id).price * item.quantity, 0);
-
-  const greeting = name
-    ? `Olá! Meu nome é ${name} e gostaria de fazer uma encomenda com ${SITE_CONFIG.bakeryName}. 😊`
-    : `Olá! Gostaria de fazer uma encomenda com ${SITE_CONFIG.bakeryName}. 😊`;
-
   return [
-    greeting,
+    `Olá, ${SITE_CONFIG.bakeryName}! Gostaria de consultar uma encomenda.`,
+    ...(name ? [`Meu nome é ${name}.`] : []),
     "",
-    "*Meu pedido:*",
     ...lines,
-    `*Valor estimado: ${formatPrice(total)}*`,
+    `Total estimado: ${money(cartSummary().total)}`,
     "",
-    `*Data desejada:* ${dateLabel}`,
-    `*Horário pretendido para retirada:* ${time || "A combinar"}`,
+    `Data desejada: ${date}`,
+    ...(time ? [`Horário de retirada: ${time}`] : []),
+    ...(notes ? [`Detalhes: ${notes}`] : []),
     "",
-    "Você poderia, por gentileza, verificar a disponibilidade para essa data e confirmar o horário possível? Também gostaria de combinar os detalhes da encomenda.",
-    "",
-    "Aguardo seu retorno. Obrigado(a)! 💛"
+    "Pode confirmar a disponibilidade e o valor final?"
   ].join("\n");
 }
 
-function openWhatsAppWithMessage(message) {
-  const number = String(SITE_CONFIG.whatsappNumber || "").replace(/\D/g, "");
-  if (!number || number === "5511999999999") {
-    showToast("Configure o WhatsApp da confeiteira em assets/js/config.js.");
+function openWhatsApp(message) {
+  // Sem telefone configurado, a demonstração mostra o texto sem direcionar a terceiros.
+  if (!/^[1-9]\d{7,14}$/.test(SITE_CONFIG.whatsappNumber)) {
+    find("#message-preview").value = message;
+    find("#copy-message").textContent = "Copiar mensagem";
+    contactDialog.showModal();
     return;
   }
-  const url = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
-  window.open(url, "_blank", "noopener,noreferrer");
+  const target = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+  window.open(target, "_blank", "noopener,noreferrer");
 }
 
-/* =========================================
-   Resumo flutuante do pedido e painel
-   "Ver pedido" (dispositivos móveis)
-   ========================================= */
-const orderFloat = document.getElementById("orderFloat");
-const floatQty = document.getElementById("floatQty");
-const floatTotal = document.getElementById("floatTotal");
-const openOrderSheetButton = document.getElementById("openOrderSheet");
-const floatWhatsAppButton = document.getElementById("floatWhatsApp");
-const orderSheet = document.getElementById("orderSheet");
-const sheetOverlay = document.getElementById("sheetOverlay");
-const sheetCloseButton = document.getElementById("sheetClose");
-const sheetItemsElement = document.getElementById("sheetItems");
-const sheetCountElement = document.getElementById("sheetCount");
-const sheetTotalElement = document.getElementById("sheetTotal");
-const sheetContinueButton = document.getElementById("sheetContinueOrder");
-
-function updateOrderActions() {
-  const canFinalizeOrder = cart.length > 0 && orderForm.checkValidity();
-  whatsappButton.disabled = !canFinalizeOrder;
-  floatWhatsAppButton.disabled = !canFinalizeOrder;
-  sheetContinueButton.disabled = cart.length === 0;
-  return canFinalizeOrder;
-}
-
-function updateOrderFormState() {
-  const canFinalizeOrder = updateOrderActions();
-  if (cart.length === 0) formHint.textContent = "Adicione ao menos um produto e escolha a data para continuar.";
-  else if (!canFinalizeOrder) formHint.textContent = "Preencha os campos obrigatórios para enviar sua consulta.";
-  else formHint.textContent = "Tudo pronto! Seu pedido será enviado para confirmação.";
-}
-
-function isMobileLayout() {
-  return window.innerWidth <= 800;
-}
-
-function updateOrderFloat() {
-  const shouldShow = cart.length > 0 && isMobileLayout();
-  if (shouldShow) {
-    orderFloat.classList.add("visible");
-    orderFloat.setAttribute("aria-hidden", "false");
-    const { totalItems, total } = cartSummary();
-    floatQty.textContent = totalItems === 1 ? "1 item selecionado" : `${totalItems} itens selecionados`;
-    floatTotal.textContent = formatPrice(total);
-    document.documentElement.style.setProperty("--float-h", `${orderFloat.offsetHeight}px`);
-    document.body.classList.add("float-visible");
-  } else {
-    orderFloat.classList.remove("visible");
-    orderFloat.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("float-visible");
-    document.documentElement.style.removeProperty("--float-h");
-  }
-}
-
-function renderOrderSheet() {
-  if (!cart.length) {
-    sheetItemsElement.innerHTML = `
-      <div class="sheet-empty">
-        <span class="sheet-empty-icon" aria-hidden="true">♡</span>
-        <strong>Seu pedido ainda está vazio</strong>
-        <p>Adicione itens do cardápio para ver o resumo aqui.</p>
-      </div>`;
-    sheetCountElement.textContent = "0";
-    sheetTotalElement.textContent = formatPrice(0);
-    return;
-  }
-  sheetItemsElement.innerHTML = cart.map(item => {
-    const product = products.find(entry => entry.id === item.id);
-    if (!product) return "";
-    const subtotal = product.price * item.quantity;
-    return `
-      <div class="sheet-line">
-        <img src="${product.image}" alt="${product.imageAlt}" class="sheet-line-image" loading="lazy" />
-        <div class="sheet-line-info">
-          <strong class="sheet-line-name">${product.name}</strong>
-          <span class="sheet-line-meta">${product.category === "bolos" ? "Bolos artesanais" : "Kits festeiros"} • ${formatPrice(product.price)} cada</span>
-          <div class="quantity-control">
-            <button type="button" data-quantity="${product.id}" data-change="-1" aria-label="Diminuir quantidade de ${product.name}">−</button>
-            <span>${item.quantity}</span>
-            <button type="button" data-quantity="${product.id}" data-change="1" aria-label="Aumentar quantidade de ${product.name}">+</button>
-          </div>
-        </div>
-        <div class="sheet-line-end">
-          <strong>${formatPrice(subtotal)}</strong>
-          <button type="button" class="sheet-remove" data-remove="${product.id}" aria-label="Remover ${product.name}">×</button>
-        </div>
-      </div>`;
-  }).join("");
-  const { totalItems, total } = cartSummary();
-  sheetCountElement.textContent = totalItems;
-  sheetTotalElement.textContent = formatPrice(total);
-}
-
-function openOrderSheet() {
-  renderOrderSheet();
-  orderSheet.classList.add("open");
-  orderSheet.setAttribute("aria-hidden", "false");
-  sheetOverlay.classList.add("visible");
-  sheetOverlay.setAttribute("aria-hidden", "false");
-  document.body.classList.add("sheet-open");
-  sheetCloseButton.focus();
-}
-
-function closeOrderSheet() {
-  if (orderSheet.contains(document.activeElement)) {
-    const focusTarget = openOrderSheetButton.getClientRects().length
-      ? openOrderSheetButton
-      : eventDate;
-    focusTarget.focus({ preventScroll: true });
-  }
-  orderSheet.classList.remove("open");
-  orderSheet.setAttribute("aria-hidden", "true");
-  sheetOverlay.classList.remove("visible");
-  sheetOverlay.setAttribute("aria-hidden", "true");
-  document.body.classList.remove("sheet-open");
-}
-
-function sendOrderByWhatsApp() {
-  if (!cart.length) {
-    showToast("Adicione ao menos um produto ao seu pedido.");
-    return;
-  }
-  if (!orderForm.checkValidity()) {
-    orderForm.reportValidity();
-    return;
-  }
-  openWhatsAppWithMessage(buildWhatsAppMessage());
-}
-
-whatsappContactButton.addEventListener("click", () => {
-  openWhatsAppWithMessage(`Olá! Tenho uma dúvida ou gostaria de fazer um pedido personalizado com ${SITE_CONFIG.bakeryName}. Poderiam me ajudar? 😊`);
+// Delegação mantém funcionando os controles gerados depois de filtros e ajustes.
+filters.addEventListener("click", event => {
+  const button = event.target.closest("[data-filter]");
+  if (!button || button.dataset.filter === activeCategory) return;
+  find('[aria-pressed="true"]', filters).setAttribute("aria-pressed", "false");
+  button.setAttribute("aria-pressed", "true");
+  activeCategory = button.dataset.filter;
+  renderProducts();
 });
 
-openOrderSheetButton.addEventListener("click", openOrderSheet);
-sheetCloseButton.addEventListener("click", closeOrderSheet);
-sheetOverlay.addEventListener("click", closeOrderSheet);
+document.addEventListener("click", event => {
+  const control = event.target.closest("button, [data-close]");
+  if (control?.matches("[data-open-order]")) openOrder();
+  if (control?.matches("[data-change]")) changeQuantity(control);
+  if (control?.matches("[data-photo]")) showPhoto(control.dataset.photo);
+  if (control?.matches("[data-close]")) control.closest("dialog").close();
+  if (control?.matches("[data-contact]")) {
+    openWhatsApp(`Olá, ${SITE_CONFIG.bakeryName}! Gostaria de conversar sobre uma encomenda.`);
+  }
+  if (!mobileNav.hidden && (event.target.closest(".mobile-nav a") || !event.target.closest(".mobile-nav, #menu-button"))) setMenu(false);
+});
+
+menuButton.addEventListener("click", () => setMenu(mobileNav.hidden));
 document.addEventListener("keydown", event => {
-  if (event.key !== "Escape") return;
-  if (productImageDialog.open) productImageDialog.close();
-  if (orderSheet.classList.contains("open")) closeOrderSheet();
-});
-
-sheetItemsElement.addEventListener("click", event => {
-  const quantityButton = event.target.closest("[data-quantity]");
-  const removeButton = event.target.closest("[data-remove]");
-  if (quantityButton) updateQuantity(quantityButton.dataset.quantity, Number(quantityButton.dataset.change));
-  if (removeButton) removeFromCart(removeButton.dataset.remove);
-});
-
-floatWhatsAppButton.addEventListener("click", event => {
-  event.preventDefault();
-  sendOrderByWhatsApp();
-});
-
-sheetContinueButton.addEventListener("click", () => {
-  closeOrderSheet();
-  eventDate.scrollIntoView({ behavior: "smooth", block: "center" });
-  eventDate.focus({ preventScroll: true });
-});
-
-window.addEventListener("resize", updateOrderFloat);
-
-/* Esconde o resumo flutuante quando o usuário chega ao formulário "Seu pedido" */
-const orderCardElement = document.getElementById("pedido");
-if (orderCardElement) {
-  const orderObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        document.body.classList.add("order-visible");
-      } else {
-        document.body.classList.remove("order-visible");
-      }
-      updateOrderFloat();
-    });
-  }, { threshold: 0.12, rootMargin: "-10% 0% -10% 0%" });
-  orderObserver.observe(orderCardElement);
-}
-
-productGrid.addEventListener("click", event => {
-  const imageButton = event.target.closest("[data-view-product]");
-  const button = event.target.closest("[data-add]");
-  const quantityButton = event.target.closest("[data-quantity]");
-  if (imageButton) {
-    showProductImage(imageButton);
-    return;
+  if (event.key === "Escape" && !mobileNav.hidden) {
+    setMenu(false);
+    menuButton.focus();
   }
-  if (button) addToCart(button.dataset.add);
-  if (quantityButton) updateQuantity(quantityButton.dataset.quantity, Number(quantityButton.dataset.change));
 });
-
-productImageDialogClose.addEventListener("click", () => productImageDialog.close());
-productImageDialog.addEventListener("click", event => {
-  if (event.target === productImageDialog) productImageDialog.close();
-});
-
-cartItems.addEventListener("click", event => {
-  const quantityButton = event.target.closest("[data-quantity]");
-  const removeButton = event.target.closest("[data-remove]");
-  if (quantityButton) updateQuantity(quantityButton.dataset.quantity, Number(quantityButton.dataset.change));
-  if (removeButton) removeFromCart(removeButton.dataset.remove);
-});
-
-document.querySelectorAll(".filter-tab").forEach(button => {
-  button.addEventListener("click", () => {
-    activeFilter = button.dataset.filter;
-    document.querySelectorAll(".filter-tab").forEach(tab => {
-      const active = tab === button;
-      tab.classList.toggle("active", active);
-      tab.setAttribute("aria-pressed", String(active));
-    });
-    renderProducts();
-  });
-});
-
-orderForm.addEventListener("input", updateOrderFormState);
-orderForm.addEventListener("change", updateOrderFormState);
+matchMedia("(min-width: 860px)").addEventListener("change", () => setMenu(false));
 
 orderForm.addEventListener("submit", event => {
   event.preventDefault();
-  if (!cart.length) {
-    showToast("Adicione ao menos um produto ao seu pedido.");
-    return;
-  }
-  if (!eventDate.value) {
-    eventDate.focus();
-    showToast("Escolha a data desejada para continuar.");
-    return;
-  }
-  openWhatsAppWithMessage(buildWhatsAppMessage());
+  updateMinimumDate();
+  if (cart.size && orderForm.reportValidity()) openWhatsApp(orderMessage());
+});
+orderDialog.addEventListener("close", () => {
+  if (document.activeElement === document.body) find(".header-order").focus({ preventScroll: true });
 });
 
-const mobileMenuToggle = document.getElementById("mobileMenuToggle");
-const mobileNav = document.getElementById("mobileNav");
-mobileMenuToggle.addEventListener("click", () => {
-  const isOpen = mobileMenuToggle.getAttribute("aria-expanded") === "true";
-  mobileMenuToggle.setAttribute("aria-expanded", String(!isOpen));
-  mobileNav.classList.toggle("open", !isOpen);
+// Fecha ao tocar na área escurecida, sem fechar quando o gesto começa no conteúdo.
+[orderDialog, photoDialog, contactDialog].forEach(dialog => {
+  const outside = event => {
+    const box = dialog.getBoundingClientRect();
+    return event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom);
+  };
+  let startedOutside = false;
+  dialog.addEventListener("pointerdown", event => { startedOutside = outside(event); });
+  dialog.addEventListener("click", event => { if (startedOutside && outside(event)) dialog.close(); });
 });
-mobileNav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-  mobileMenuToggle.setAttribute("aria-expanded", "false");
-  mobileNav.classList.remove("open");
-}));
 
-document.getElementById("currentYear").textContent = new Date().getFullYear();
+find("#copy-message").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  const preview = find("#message-preview");
+  try {
+    await navigator.clipboard.writeText(preview.value);
+    button.textContent = "Mensagem copiada";
+  } catch {
+    // Em arquivos locais ou navegadores restritos, seleciona o texto para cópia manual.
+    preview.focus();
+    preview.select();
+    button.textContent = "Use a opção de copiar do navegador";
+  }
+});
 
-// Data mínima: hoje, no horário local do navegador.
-const today = new Date();
-const localToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-eventDate.min = localToday;
-
+// Aplica a identidade comercial e renderiza o conteúdo inicial do template.
+findAll("[data-brand]").forEach(element => { element.textContent = SITE_CONFIG.bakeryName; });
+document.title = `${SITE_CONFIG.bakeryName} · Confeitaria artesanal`;
+find("#year").textContent = new Date().getFullYear();
+find("#faq-list").innerHTML = SITE_CONFIG.faq.map(([question, answer]) =>
+  `<details><summary>${escapeHtml(question)}</summary><p>${escapeHtml(answer)}</p></details>`
+).join("");
+updateMinimumDate();
+renderFilters();
+renderProducts();
 renderCart();
-
-/*
-  Prévia visual para a captura de tela (?preview=1): preenche o carrinho
-  com itens demonstrativos. O site normal abre com o carrinho vazio.
-*/
-if (new URLSearchParams(window.location.search).has("preview")) {
-  cart = [{ id: "floral", quantity: 1 }, { id: "classico", quantity: 1 }];
-  saveCart();
-  renderCart();
-  const showcaseDate = new Date();
-  showcaseDate.setDate(showcaseDate.getDate() + 11);
-  eventDate.value = `${showcaseDate.getFullYear()}-${String(showcaseDate.getMonth() + 1).padStart(2, "0")}-${String(showcaseDate.getDate()).padStart(2, "0")}`;
-  formHint.textContent = "Tudo pronto! Seu pedido será enviado para confirmação.";
-}

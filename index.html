@@ -1,236 +1,176 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f8f4ed" />
-  <meta name="description" content="Bolos artesanais e kits festeiros feitos com carinho. Escolha seus favoritos, monte seu pedido e consulte a disponibilidade pelo WhatsApp." />
-  <title>Ateliê Açúcar & Afeto | Bolos e Kits Festeiros</title>
-  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="assets/css/styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffaf5">
+  <meta name="description" content="Bolos artesanais, doces e kits festa por encomenda. Escolha suas delícias e consulte a disponibilidade pelo WhatsApp.">
+  <title>Flor de Açúcar · Confeitaria artesanal</title>
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
   <script src="assets/js/config.js" defer></script>
   <script src="assets/js/app.js" defer></script>
 </head>
 <body>
-    <div class="decor-blob decor-blob--one" aria-hidden="true"></div>
-    <div class="decor-blob decor-blob--two" aria-hidden="true"></div>
-    <div class="decor-blob decor-blob--three" aria-hidden="true"></div>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
+  <!-- Ícones reutilizados nos botões, nos links e na identidade do ateliê. -->
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-flower" viewBox="0 0 32 32"><path d="M16 12c-5-9 7-12 6-4 7-4 10 7 3 9 6 4 0 12-5 7-2 8-12 5-11-2-8 2-10-9-3-11-1-7 10-8 10 1Z"/><circle cx="16" cy="16" r="3.5"/></symbol>
+    <symbol id="icon-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+    <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-12 7L4 20l1-4a8 8 0 1 1 15-4Z"/><path d="M8.5 9c0 3 3 6 6 6l1.3-1.3-2-1.3-1 1a6 6 0 0 1-2.3-2.3l1-1-1.3-2Z"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6m8-6v6M4 11h16m-11 5 2 2 4-4"/></symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M12 20 5 13a4.5 4.5 0 0 1 7-6 4.5 4.5 0 0 1 7 6l-7 7Z"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M9 5H5v4m10-4h4v4M5 15v4h4m10-4v4h-4"/></symbol>
+  </svg>
+
+  <!-- O menu compacto dá acesso às mesmas seções que a navegação principal. -->
   <header class="site-header">
-    <div class="container nav-wrap">
-      <a class="brand" href="#inicio" aria-label="Ateliê Açúcar e Afeto - início">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 42 42" fill="none"><path d="M8 27.5c0-7.2 5.8-13 13-13s13 5.8 13 13v3H8v-3Z" fill="currentColor" opacity=".15"/><path d="M10 27.5c0-6.1 4.9-11 11-11s11 4.9 11 11v3H10v-3Z" stroke="currentColor" stroke-width="1.5"/><path d="M7 31h28v3H7z" fill="currentColor"/><path d="M21 16.5c-3.6-3.1-3.7-6.1 0-8.5 3.7 2.4 3.6 5.4 0 8.5Z" fill="#C77F68"/><path d="M21 17v-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-        </span>
-        <span class="brand-type"><strong>Ateliê Açúcar <i>&</i> Afeto</strong><small>CONFEITARIA ARTESANAL</small></span>
+    <div class="wrap header-inner">
+      <a class="wordmark" href="#inicio">
+        <svg class="icon logo-icon" aria-hidden="true"><use href="#icon-flower"/></svg>
+        <span><strong data-brand>Flor de Açúcar</strong><small>Confeitaria artesanal</small></span>
       </a>
-
-      <nav class="main-nav" aria-label="Navegação principal">
-        <a href="#catalogo">Cardápio</a>
-        <a href="#como-funciona">Como funciona</a>
-        <a href="#sobre">Sobre</a>
+      <nav class="desktop-nav" aria-label="Navegação principal">
+        <a href="#catalogo">Cardápio</a><a href="#como-pedir">Como pedir</a><a href="#sobre">Sobre</a>
       </nav>
-
-      <a class="header-cta" href="#pedido">Monte seu pedido <span aria-hidden="true">↗</span></a>
-      <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Abrir menu" aria-expanded="false">
-        <span></span><span></span>
-      </button>
-    </div>
-    <div class="mobile-nav" id="mobileNav">
-      <a href="#catalogo">Cardápio</a>
-      <a href="#como-funciona">Como funciona</a>
-      <a href="#sobre">Sobre</a>
-      <a href="#pedido">Monte seu pedido</a>
+      <div class="header-actions">
+        <button class="header-order" type="button" data-open-order>
+          <svg class="icon" aria-hidden="true"><use href="#icon-bag"/></svg>
+          <span class="header-order-label">Meu pedido</span><span class="count" data-count>0</span>
+        </button>
+        <button class="menu-button icon-button" id="menu-button" type="button" aria-label="Abrir menu" aria-controls="mobile-nav" aria-expanded="false">
+          <svg class="icon" aria-hidden="true"><use href="#icon-menu"/></svg>
+        </button>
+      </div>
+      <nav class="mobile-nav" id="mobile-nav" aria-label="Navegação móvel" hidden>
+        <a href="#catalogo">Cardápio</a><a href="#como-pedir">Como pedir</a><a href="#sobre">Sobre</a>
+      </nav>
     </div>
   </header>
 
-  <main>
-    <section class="hero" id="inicio">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-line"></span> BOLOS E KITS FEITOS COM AFETO</div>
-          <h1>Celebre com <em>afeto.</em></h1>
-          <p class="hero-description">Bolos e kits artesanais para adoçar sua comemoração. Escolha seus favoritos e monte seu pedido.</p>
-        </div>
-        <div class="hero-photo" aria-hidden="true">
-          <img src="assets/images/bolo-home.jpg" alt="" />
-        </div>
-        <div class="hero-actions" role="group" aria-label="Atalhos principais">
-          <a class="hero-action-card hero-action-primary" href="#catalogo">
-            <span class="hero-action-icon" aria-hidden="true">✳</span>
-            <span class="hero-action-copy"><strong>Explorar cardápio</strong><small>Bolos e kits artesanais</small></span>
-            <span class="hero-action-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a class="hero-action-card" href="#como-funciona">
-            <span class="hero-action-icon" aria-hidden="true">02</span>
-            <span class="hero-action-copy"><strong>Como pedir</strong><small>Veja como funciona</small></span>
-            <span class="hero-action-arrow" aria-hidden="true">→</span>
-          </a>
-          <button class="hero-action-card hero-action-whatsapp" id="whatsappContactButton" type="button" aria-label="Tirar dúvidas ou fazer um pedido personalizado pelo WhatsApp">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3 20l.9-4.7a8.5 8.5 0 1 1 16.6-3.5Z"/><path d="M8.4 8.2c.2-.4.4-.4.7-.4h.4c.2 0 .3.1.4.4l.7 1.6c.1.2.1.3-.1.5l-.5.6c-.2.2-.2.3-.1.5.3.6.8 1.2 1.4 1.7.5.4 1 .7 1.5.9.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .3-.2 1.1-.7 1.5-.5.4-1 .6-1.6.5-.6-.1-1.3-.3-2.3-.8-1.1-.6-2-1.4-2.7-2.2-.8-.9-1.3-1.9-1.4-2.7-.2-.8.1-1.5.5-2.2Z"/></svg>
-            <span class="hero-action-copy"><strong>Fale pelo WhatsApp</strong><small>Dúvidas e pedidos personalizados</small></span>
-            <span class="hero-action-arrow" aria-hidden="true">↗</span>
-          </button>
-        </div>
-        <div class="hero-proof">
-          <div><strong>Feito com carinho</strong><small>Cada encomenda é única</small></div>
-          <span class="proof-separator"></span>
-          <div class="proof-rating"><span>★★★★★</span><small>Do jeitinho que você sonhou</small></div>
+  <main id="conteudo">
+    <section class="hero wrap" id="inicio" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> Ateliê de confeitaria artesanal</p>
+        <h1 id="hero-title">Um doce jeito<br class="desktop-break"> de <em>celebrar.</em></h1>
+        <p class="hero-description">Bolos autorais, doces e kits festa feitos sob encomenda para os momentos que você quer guardar.</p>
+        <div class="hero-actions">
+          <a href="#catalogo" class="button button-primary">Explorar cardápio <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+          <button class="text-action" type="button" data-contact><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg> Falar no WhatsApp</button>
         </div>
       </div>
-      <div class="hero-bottom-line" aria-hidden="true"><span>BOLOS ARTESANAIS</span><span>✳</span><span>KITS FESTEIROS</span><span>✳</span><span>FEITO COM AFETO</span></div>
+      <!-- O navegador escolhe o arquivo vertical 9:16 em telas compactas. -->
+      <figure class="hero-visual">
+        <picture>
+          <source media="(max-width: 699px)" srcset="assets/images/bolo-hero-vertical.webp">
+          <img src="assets/images/bolo-home.webp" alt="Bolo artesanal rosa com morangos frescos e flores de camomila" fetchpriority="high">
+        </picture>
+        <figcaption><svg class="icon" aria-hidden="true"><use href="#icon-flower"/></svg><span>Bolo de morango<small>da nossa coleção de celebração</small></span></figcaption>
+      </figure>
     </section>
 
-    <section class="catalog-section section-pad" id="catalogo">
-      <div class="container">
-        <div class="section-heading catalog-heading">
-          <div>
-            <div class="eyebrow"><span class="eyebrow-line"></span> ESCOLHA SEUS FAVORITOS</div>
-            <h2>Um cardápio feito<br />para <em>celebrar.</em></h2>
-          </div>
-          <p>Do bolo do fim de semana à comemoração especial: encontre aqui uma opção preparada com cuidado para você.</p>
-        </div>
+    <div class="service-band">
+      <ul class="wrap">
+        <li><svg class="icon" aria-hidden="true"><use href="#icon-heart"/></svg> Feito à mão</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg> Sob encomenda</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg> Atendimento pelo WhatsApp</li>
+      </ul>
+    </div>
 
-        <div class="catalog-layout">
-          <div class="products-area">
-            <div class="catalog-toolbar">
-              <div class="filter-tabs" role="group" aria-label="Filtrar produtos">
-                <button class="filter-tab active" data-filter="todos" aria-pressed="true">Todos <span>06</span></button>
-                <button class="filter-tab" data-filter="bolos" aria-pressed="false">Bolos</button>
-                <button class="filter-tab" data-filter="kits" aria-pressed="false">Kits festeiros</button>
-              </div>
-              <span class="catalog-note"><span class="tiny-sparkle">✳</span> Produção sob encomenda</span>
-            </div>
-            <div class="product-grid" id="productGrid" aria-live="polite">
-              <!-- Cards renderizados pelo JavaScript -->
-            </div>
-            <p class="catalog-footnote"><span>✳</span> As imagens são ilustrativas. Consulte detalhes, sabores e personalizações pelo WhatsApp.</p>
-          </div>
+    <section class="catalog wrap section-space" id="catalogo" aria-labelledby="catalog-title">
+      <div class="section-intro">
+        <div><p class="eyebrow"><span></span> Cardápio</p><h2 id="catalog-title">Escolha suas <em>delícias.</em></h2></div>
+        <p>De um bolo para soprar velas a uma mesa inteira para compartilhar.</p>
+      </div>
+      <!-- Os botões de filtro e as fichas usam o catálogo de config.js. -->
+      <div class="catalog-toolbar">
+        <div class="filters" id="filters" role="group" aria-label="Filtrar cardápio"></div>
+        <p id="catalog-count" role="status"></p>
+      </div>
+      <div class="product-grid" id="products"></div>
+      <noscript><p>Ative o JavaScript no navegador para consultar o cardápio e montar sua encomenda.</p></noscript>
+    </section>
 
-          <aside class="order-card" id="pedido" aria-labelledby="orderTitle">
-            <div class="order-card-top">
-              <div>
-                <span class="card-kicker">SUA COMEMORAÇÃO COMEÇA AQUI</span>
-                <h3 id="orderTitle">Seu pedido <span class="cart-count" id="cartCount">0</span></h3>
-              </div>
-              <span class="bag-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none"><path d="M5 8h14l1 13H4L5 8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              </span>
-            </div>
-
-            <div class="cart-items" id="cartItems">
-              <div class="empty-cart">
-                <span class="empty-cart-icon" aria-hidden="true">♡</span>
-                <strong>Seu carrinho está esperando por você</strong>
-                <p>Adicione seus favoritos para montar sua encomenda.</p>
-              </div>
-            </div>
-
-            <div class="order-divider"></div>
-            <div class="order-total"><span>Valor estimado</span><strong id="cartTotal">R$ 0,00</strong></div>
-            <p class="total-disclaimer">O valor final e a disponibilidade serão confirmados pela confeiteira.</p>
-
-            <form id="orderForm" class="order-form">
-              <label for="customerName">Seu nome <span>(opcional)</span></label>
-              <input id="customerName" name="customerName" type="text" placeholder="Como podemos te chamar?" autocomplete="name" />
-
-              <label for="eventDate">Data desejada <span class="required-mark">*</span></label>
-              <div class="input-with-icon">
-                <input id="eventDate" name="eventDate" type="date" required />
-                <span aria-hidden="true">▦</span>
-              </div>
-
-              <label for="eventTime">Horário pretendido para retirada</label>
-              <input id="eventTime" name="eventTime" type="text" placeholder="Ex.: 14h30 ou entre 15h e 16h" autocomplete="off" />
-
-              <button class="button button-whatsapp" id="whatsappButton" type="submit" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3 20l.9-4.7a8.5 8.5 0 1 1 16.6-3.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.4 8.2c.2-.4.4-.4.7-.4h.4c.2 0 .3.1.4.4l.7 1.6c.1.2.1.3-.1.5l-.5.6c-.2.2-.2.3-.1.5.3.6.8 1.2 1.4 1.7.5.4 1 .7 1.5.9.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .3-.2 1.1-.7 1.5-.5.4-1 .6-1.6.5-.6-.1-1.3-.3-2.3-.8-1.1-.6-2-1.4-2.7-2.2-.8-.9-1.3-1.9-1.4-2.7-.2-.8.1-1.5.5-2.2Z" fill="currentColor"/></svg>
-                Enviar pedido pelo WhatsApp <span aria-hidden="true">↗</span>
-              </button>
-              <p class="form-hint" id="formHint">Adicione ao menos um produto e escolha a data para continuar.</p>
-            </form>
-            <div class="safe-note"><span>♡</span> Sem compromisso. A encomenda só é confirmada após nosso retorno.</div>
-          </aside>
-        </div>
+    <section class="how section-space" id="como-pedir" aria-labelledby="how-title">
+      <div class="wrap">
+        <p class="eyebrow"><span></span> Como pedir</p>
+        <h2 id="how-title">Sua encomenda em <em>três passos.</em></h2>
+        <ol class="steps">
+          <li><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#icon-bag"/></svg></span><h3>Monte seu pedido</h3><p>Escolha no cardápio e ajuste as quantidades na sacola.</p></li>
+          <li><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg></span><h3>Informe a data</h3><p>Diga quando você precisa da encomenda e acrescente os detalhes da festa.</p></li>
+          <li><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg></span><h3>Combine pelo WhatsApp</h3><p>Envie a mensagem e confirme com a confeiteira os sabores, valores e a disponibilidade.</p></li>
+        </ol>
       </div>
     </section>
 
-    <section class="how-section section-pad" id="como-funciona">
-      <div class="container">
-        <div class="how-intro">
-          <div class="eyebrow"><span class="eyebrow-line"></span> SIMPLES ASSIM</div>
-          <h2>Do nosso ateliê<br />para a sua <em>celebração.</em></h2>
-          <p>Você escolhe com calma. A gente conversa e combina os detalhes.</p>
-        </div>
-        <div class="steps-grid">
-          <article class="step-card"><span class="step-number">01</span><div class="step-icon icon-catalog">✳</div><h3>Escolha suas delícias</h3><p>Explore os bolos e kits, veja os valores e adicione ao seu carrinho.</p><span class="step-arrow">↗</span></article>
-          <article class="step-card"><span class="step-number">02</span><div class="step-icon icon-calendar">▦</div><h3>Conte sua data</h3><p>Informe a data e, se desejar, o horário para retirar sua encomenda.</p><span class="step-arrow">↗</span></article>
-          <article class="step-card"><span class="step-number">03</span><div class="step-icon icon-heart">♡</div><h3>Fale com a gente</h3><p>Seu pedido chega pelo WhatsApp. Confirmamos disponibilidade e detalhes.</p><span class="step-arrow">↗</span></article>
-        </div>
-      </div>
+    <section class="about wrap section-space" id="sobre" aria-labelledby="about-title">
+      <img src="assets/images/atelie.webp" alt="Confeiteira decorando um bolo com saco de confeitar" width="1000" height="667" loading="lazy">
+      <div><p class="eyebrow"><span></span> Sobre o ateliê</p><h2 id="about-title">Feito à mão,<br> <em>do primeiro detalhe.</em></h2>
+      <p>Da cobertura à última flor de açúcar, cada encomenda é preparada para a sua ocasião. Se você tem um tema ou um sabor em mente, conte pra gente.</p>
+      <button class="button button-outline" data-contact type="button">Conversar sobre minha encomenda <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></button></div>
     </section>
 
-    <section class="about-section" id="sobre">
-      <div class="container about-grid">
-        <div class="about-ornament" aria-hidden="true"><span class="about-ornament-top">feito com afeto</span><img src="assets/images/about-dessert.svg" alt="" /><span class="about-ornament-bottom">desde o primeiro pedacinho</span></div>
-        <div class="about-copy">
-          <div class="eyebrow"><span class="eyebrow-line"></span> MAIS QUE UM DOCE</div>
-          <h2>Tem carinho que<br />a gente sente <em>no primeiro pedaço.</em></h2>
-          <p>Cada bolo e cada kit são preparados pensando nas pessoas, nos encontros e nas histórias que merecem ser celebradas. Aqui, os detalhes fazem parte da receita.</p>
-          <div class="about-signature">Com carinho, <span>Ateliê Açúcar & Afeto</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="closing-cta">
-      <div class="container closing-content"><span class="closing-flower" aria-hidden="true">✿</span><div><span class="card-kicker">SUA PRÓXIMA FESTA PODE SER AINDA MAIS DOCE</span><h2>Vamos preparar algo <em>especial?</em></h2></div><a class="button button-light" href="#catalogo">Ver o cardápio <span aria-hidden="true">↗</span></a></div>
+    <section class="faq wrap section-space" aria-labelledby="faq-title">
+      <div><p class="eyebrow"><span></span> Dúvidas frequentes</p><h2 id="faq-title">Antes de <em>encomendar.</em></h2></div>
+      <div class="faq-list" id="faq-list"></div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-top">
-      <a class="brand footer-brand" href="#inicio"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 42 42" fill="none"><path d="M8 27.5c0-7.2 5.8-13 13-13s13 5.8 13 13v3H8v-3Z" fill="currentColor" opacity=".15"/><path d="M10 27.5c0-6.1 4.9-11 11-11s11 4.9 11 11v3H10v-3Z" stroke="currentColor" stroke-width="1.5"/><path d="M7 31h28v3H7z" fill="currentColor"/><path d="M21 16.5c-3.6-3.1-3.7-6.1 0-8.5 3.7 2.4 3.6 5.4 0 8.5Z" fill="#C77F68"/></svg></span><span class="brand-type"><strong>Ateliê Açúcar <i>&</i> Afeto</strong><small>CONFEITARIA ARTESANAL</small></span></a>
-      <p>Feito à mão. Pensado com carinho.<br />Para deixar seus momentos ainda mais doces.</p>
-      <a class="footer-top-link" href="#catalogo">Voltar ao cardápio ↑</a>
+  <footer>
+    <div class="wrap footer-inner">
+      <a class="wordmark" href="#inicio"><svg class="icon logo-icon" aria-hidden="true"><use href="#icon-flower"/></svg><span><strong data-brand>Flor de Açúcar</strong><small>Confeitaria artesanal</small></span></a>
+      <span>© <span id="year"></span> <span data-brand>Flor de Açúcar</span></span>
+      <a href="#catalogo">Voltar ao cardápio ↑</a>
     </div>
-    <div class="container footer-bottom"><span>© <span id="currentYear"></span> Ateliê Açúcar & Afeto. Todos os direitos reservados.</span><span>Feito com <i>♥</i> e uma pitada de açúcar.</span></div>
   </footer>
 
-  <!-- Resumo flutuante do pedido — exibido apenas em telas pequenas -->
-  <div class="order-float" id="orderFloat" aria-hidden="true" aria-live="polite">
-    <div class="order-float-wrap">
-      <div class="order-float-summary">
-        <span class="order-float-qty" id="floatQty">0 itens selecionados</span>
-        <strong class="order-float-total" id="floatTotal">R$ 0,00</strong>
-      </div>
-      <div class="order-float-actions">
-        <button class="button-float-secondary" type="button" id="openOrderSheet">Ver pedido</button>
-        <button class="button-float-whatsapp" id="floatWhatsApp" type="button" aria-label="Finalizar pedido pelo WhatsApp" disabled>Finalizar pedido pelo WhatsApp <span aria-hidden="true">↗</span></button>
-      </div>
-    </div>
+  <!-- O mesmo diálogo atende celulares e desktops. A barra móvel abre a sacola com um toque. -->
+  <div class="mobile-cart" id="mobile-cart" hidden>
+    <div><span id="mobile-items"></span><strong data-total></strong></div>
+    <button class="button button-primary" type="button" data-open-order>Ver pedido <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button>
   </div>
-
-  <div class="sheet-overlay" id="sheetOverlay" aria-hidden="true"></div>
-  <div class="order-sheet" id="orderSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
-    <button class="sheet-close" id="sheetClose" aria-label="Fechar resumo do pedido">✕</button>
-    <div class="sheet-content">
-      <header class="sheet-header">
-        <span class="sheet-kicker">Seu pedido</span>
-        <h2 id="sheetTitle">Itens selecionados <span class="sheet-count" id="sheetCount">0</span></h2>
-      </header>
-      <div class="sheet-items" id="sheetItems"></div>
-      <div class="sheet-footer">
-        <div class="sheet-total"><span>Total estimado</span><strong id="sheetTotal">R$ 0,00</strong></div>
-        <button class="button sheet-continue" id="sheetContinueOrder" type="button" disabled>Continuar para o formulário <span aria-hidden="true">↗</span></button>
+  <dialog class="order-dialog" id="order-dialog" aria-labelledby="order-title">
+    <div class="dialog-inner">
+      <div class="dialog-header"><h2 id="order-title" tabindex="-1" autofocus>Meu pedido <span class="count" data-count>0</span></h2><button class="icon-button" type="button" data-close aria-label="Fechar pedido"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+      <div id="cart-lines"></div>
+      <div class="empty-state" id="empty-state" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#icon-bag"/></svg>
+        <p>Escolha um bolo ou kit no cardápio para começar.</p><a class="button button-primary" href="#catalogo" data-close>Ir ao cardápio <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
       </div>
+      <form id="order-form" hidden>
+        <div class="cart-total"><span>Total estimado</span><strong data-total></strong></div>
+        <p class="form-info">A confeiteira confirma a disponibilidade e o valor final pelo WhatsApp.</p>
+        <label for="order-date">Data desejada</label>
+        <input type="date" name="date" id="order-date" required>
+        <label for="order-name">Seu nome <small>(opcional)</small></label>
+        <input name="name" id="order-name" placeholder="Como podemos te chamar?" autocomplete="name" maxlength="80">
+        <label for="order-time">Horário de retirada <small>(opcional)</small></label>
+        <input name="time" id="order-time" type="time">
+        <label for="order-notes">Detalhes da encomenda <small>(opcional)</small></label>
+        <textarea name="notes" id="order-notes" rows="2" placeholder="Sabores, tema ou observações" maxlength="400"></textarea>
+        <button class="button button-whatsapp" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg> Abrir pedido no WhatsApp <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></button>
+      </form>
     </div>
-  </div>
-
-  <dialog class="product-image-dialog" id="productImageDialog" aria-label="Imagem ampliada do produto">
-    <button class="product-image-dialog-close" id="productImageDialogClose" type="button" aria-label="Fechar imagem ampliada">✕</button>
-    <img id="productImageDialogImage" alt="" />
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Ampliação das fotos sem navegar para fora do cardápio. -->
+  <dialog class="photo-dialog" id="photo-dialog" aria-labelledby="photo-title">
+    <div class="dialog-header"><h2 id="photo-title"></h2><button class="icon-button" type="button" data-close aria-label="Fechar foto" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+    <img id="full-photo" alt="">
+  </dialog>
+  <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-title">
+    <div class="dialog-inner">
+      <div class="dialog-header"><h2 id="contact-title">Mensagem de demonstração</h2><button class="icon-button" type="button" data-close aria-label="Fechar mensagem" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+      <p>Configure o número da confeitaria para abrir a conversa diretamente no WhatsApp.</p>
+      <textarea id="message-preview" aria-label="Mensagem gerada" rows="8" readonly></textarea>
+      <button type="button" class="button button-primary" id="copy-message">Copiar mensagem</button>
+    </div>
+  </dialog>
+  <p class="toast" id="toast" role="status"></p>
 </body>
 </html>
